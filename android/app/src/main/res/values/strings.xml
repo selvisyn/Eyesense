@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">EyeSense</string>
+    <string name="title_activity_main">EyeSense</string>
+    <string name="package_name">com.eyesense.app</string>
+    <string name="custom_url_scheme">com.eyesense.app</string>
+</resources>
