@@ -6,6 +6,8 @@ EyeSense lets a user type, speak pre-set phrases, describe their surroundings an
 
 Developed as a TÜBİTAK 2209-A supported graduation project at İstinye University, Department of Computer Engineering (2025–2026).
 
+**▶ [Try the live web app](https://eyesense-backend.onrender.com/web/eyesense-web.html)** — works in Chrome or Edge on a computer with a webcam. The first load can take up to a minute while the free server wakes up.
+
 > 🇹🇷 Türkçe özet için [aşağıya](#türkçe-özet) bakın.
 
 | Gaze accuracy | Response time | Frame rate | Extra hardware |
@@ -136,4 +138,5 @@ EyeSense, fiziksel kısıtı olan kişilerin yalnızca gözleriyle yazı yazmas�
 - **Yöntem:** MediaPipe FaceMesh ile iris takibi, polinom ridge regression ile kişiye özel kalibrasyon, EAR ile göz kırpma algılama
 - **Yapay zekâ:** Gemini API ile sahne tanımlama ve metin okuma, COCO-SSD ile nesne tanıma
 - **Sonuçlar:** 20–67 yaş arası 20 katılımcıyla test edildi; uygun koşullarda kalibrasyon başarısı %100, sapma yaklaşık 1 cm
+- **Canlı demo:** [Web uygulamasını dene](https://eyesense-backend.onrender.com/web/eyesense-web.html) (ilk açılış bir dakika kadar sürebilir)
 - **Destek:** TÜBİTAK 2209-A, İstinye Üniversitesi Bilgisayar Mühendisliği (2025–2026)
