@@ -98,7 +98,6 @@ app.get('/api/tokens', async (_req, res) => {
 });
 
 // ── BİLDİRİM GÖNDER ──
-// Arkadaşının güncel versiyonu kullanıldı:
 // - notification objesi yok → Capacitor pushNotificationReceived tetiklenir
 // - konum kontrolü daha güvenli (null/undefined/NaN hepsi kontrol ediliyor)
 // - android.notification ile bildirim görünümü sağlanıyor
