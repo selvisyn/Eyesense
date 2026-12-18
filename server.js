@@ -27,8 +27,47 @@ try {
   console.error('Firebase baslatma hatasi:', err.message);
 }
 
-app.use(cors({ origin: '*' }));
+// Render bir proxy arkasında çalışır; gerçek istemci IP'si için gerekli
+app.set('trust proxy', 1);
+
+// Sadece EyeSense'in kendi sayfaları ve Android uygulaması tarayıcıdan istek atabilir
+const ALLOWED_ORIGINS = [
+  'https://eyesense-backend.onrender.com',
+  'https://selvisyn.github.io',
+  'https://localhost',      // Capacitor Android
+  'capacitor://localhost',
+  'http://localhost'
+];
+app.use(cors({
+  origin(origin, cb) {
+    // Origin başlığı olmayan istekler (aynı sayfa, yerel uygulama) serbest
+    if (!origin) return cb(null, true);
+    const ok = ALLOWED_ORIGINS.includes(origin) || /^http:\/\/localhost:\d+$/.test(origin);
+    cb(null, ok);
+  }
+}));
+
+// Kamera görüntüsü base64 olarak geldiği için yapay zekâ uç noktalarına daha büyük sınır
+app.use(['/api/vision', '/api/ocr'], express.json({ limit: '2mb' }));
 app.use(express.json({ limit: '50kb' }));
+
+// Basit IP tabanlı istek sınırı (bellek içi). Gemini anahtarının ve bildirimlerin kötüye kullanılmasını önler.
+function rateLimit({ windowMs, max }) {
+  const hits = new Map();
+  setInterval(() => hits.clear(), windowMs).unref();
+  return (req, res, next) => {
+    const key = req.ip;
+    const count = (hits.get(key) || 0) + 1;
+    hits.set(key, count);
+    if (count > max) {
+      return res.status(429).json({ error: 'Cok fazla istek, lutfen biraz sonra tekrar deneyin' });
+    }
+    next();
+  };
+}
+const aiLimiter     = rateLimit({ windowMs: 60_000, max: 15 });
+const notifyLimiter = rateLimit({ windowMs: 60_000, max: 10 });
+const tokenLimiter  = rateLimit({ windowMs: 60_000, max: 20 });
 
 /* ── Statik dosyalar: public/ klasörü ── */
 app.use(express.static(path.join(__dirname, 'public')));
@@ -43,7 +82,7 @@ app.get('/', (_req, res) => {
 });
 
 // ── TOKEN KAYIT ──
-app.post('/api/register-token', async (req, res) => {
+app.post('/api/register-token', tokenLimiter, async (req, res) => {
   const { contactId, token, deviceLabel } = req.body;
   if (contactId === undefined || contactId === null || !token) {
     return res.status(400).json({ error: 'contactId ve token gerekli' });
@@ -81,27 +120,11 @@ app.post('/api/register-token', async (req, res) => {
 });
 
 // ── TOKEN LİSTESİ ──
-app.get('/api/tokens', async (_req, res) => {
-  try {
-    if (!db) return res.json({ contacts: {}, note: 'Firestore yok' });
-    const snap = await db.collection('fcm_tokens').get();
-    const contacts = {};
-    snap.forEach(doc => {
-      const d = doc.data();
-      if (!contacts[d.contactId]) contacts[d.contactId] = [];
-      contacts[d.contactId].push({ deviceLabel: d.deviceLabel, tokenTail: d.token.slice(-8) });
-    });
-    res.json({ contacts });
-  } catch (err) {
-    res.status(500).json({ error: err.message });
-  }
-});
-
 // ── BİLDİRİM GÖNDER ──
 // - notification objesi yok → Capacitor pushNotificationReceived tetiklenir
 // - konum kontrolü daha güvenli (null/undefined/NaN hepsi kontrol ediliyor)
 // - android.notification ile bildirim görünümü sağlanıyor
-app.post('/api/notify-caregiver', async (req, res) => {
+app.post('/api/notify-caregiver', notifyLimiter, async (req, res) => {
   const { message, contactName = 'Refakatci', contactId, fcmToken, location, timestamp, lang = 'tr' } = req.body;
   if (!message) return res.status(400).json({ error: 'message gerekli' });
 
@@ -194,8 +217,17 @@ app.post('/api/notify-caregiver', async (req, res) => {
 const GEMINI_KEY_VISION = process.env.GEMINI_KEY_VISION || '';
 const GEMINI_KEY_OCR    = process.env.GEMINI_KEY_OCR    || '';
 
+// İstemcinin seçebileceği modeller (public/eyesense.js içindeki GEMINI_MODELS ile aynı)
+const ALLOWED_MODELS = new Set([
+  'gemini-2.0-flash',
+  'gemini-1.5-flash-001',
+  'gemini-1.5-flash',
+  'gemini-1.5-flash-latest'
+]);
+
 async function callGemini(key, model, payload) {
-  const fetch = (await import('node-fetch')).default;
+  if (!ALLOWED_MODELS.has(model)) throw Object.assign(new Error('Gecersiz model'), { status: 400 });
+  if (!payload || typeof payload !== 'object') throw Object.assign(new Error('payload gerekli'), { status: 400 });
   const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${key}`;
   const resp = await fetch(url, {
     method: 'POST',
@@ -207,25 +239,25 @@ async function callGemini(key, model, payload) {
   return data;
 }
 
-app.post('/api/vision', async (req, res) => {
+app.post('/api/vision', aiLimiter, async (req, res) => {
   if (!GEMINI_KEY_VISION) return res.status(500).json({ error: 'GEMINI_KEY_VISION tanimlanmamis' });
   try {
     const data = await callGemini(GEMINI_KEY_VISION, req.body.model || 'gemini-2.0-flash', req.body.payload);
     res.json(data);
   } catch (err) {
     console.error('Vision proxy hata:', err.message);
-    res.status(500).json({ error: err.message });
+    res.status(err.status || 500).json({ error: err.message });
   }
 });
 
-app.post('/api/ocr', async (req, res) => {
+app.post('/api/ocr', aiLimiter, async (req, res) => {
   if (!GEMINI_KEY_OCR) return res.status(500).json({ error: 'GEMINI_KEY_OCR tanimlanmamis' });
   try {
     const data = await callGemini(GEMINI_KEY_OCR, req.body.model || 'gemini-2.0-flash', req.body.payload);
     res.json(data);
   } catch (err) {
     console.error('OCR proxy hata:', err.message);
-    res.status(500).json({ error: err.message });
+    res.status(err.status || 500).json({ error: err.message });
   }
 });
 

@@ -95,7 +95,7 @@ npm install
 npm start
 ```
 
-Set these environment variables (on Render or locally):
+Set these environment variables on Render or in your shell (`.env.example` lists them):
 
 | Variable | Purpose |
 | --- | --- |
@@ -103,6 +103,8 @@ Set these environment variables (on Render or locally):
 | `GEMINI_KEY_VISION` | Gemini API key for scene description |
 | `GEMINI_KEY_OCR` | Gemini API key for text reading |
 | `PORT` | Optional, defaults to 3000 |
+
+The server limits each IP to 15 AI requests and 10 SOS notifications per minute, and only accepts browser requests from EyeSense's own pages and the Android app.
 
 The server also serves the files in `public/`, so the web app is available at `http://localhost:3000/web/eyesense-web.html`. The camera needs `localhost` or HTTPS.
 
@@ -121,6 +123,10 @@ Then build and run from Android Studio. Push notifications need your own `google
 - Adaptive recalibration for changing light and head position
 - Predictive text and smart-home control by gaze
 - User study with people with motor disabilities
+
+## License
+
+Released under the [MIT License](LICENSE).
 
 ## Author
 
