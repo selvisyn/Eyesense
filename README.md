@@ -28,7 +28,7 @@ The web app works in Chrome or Edge on a computer with a webcam. The first load 
   <tr>
     <td align="center"><img src="docs/screenshots/phrase-board.jpg" width="200" alt="Phrase board"><br><sub>Phrase board</sub></td>
     <td align="center"><img src="docs/screenshots/quick-message.jpg" width="200" alt="Quick message and SOS"><br><sub>Quick message / SOS</sub></td>
-    <td align="center"><img src="docs/screenshots/whats-around-me.jpg" width="200" alt="What's around me"><br><sub>What's around me? (Turkish UI)</sub></td>
+    <td align="center"><img src="docs/screenshots/whats-around-me.jpg" width="200" alt="What's around me"><br><sub>What's around me?</sub></td>
     <td align="center"><img src="docs/screenshots/caregiver-panel.jpg" width="200" alt="Caregiver app"><br><sub>Caregiver app</sub></td>
   </tr>
 </table>
