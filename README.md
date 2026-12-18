@@ -6,13 +6,32 @@ EyeSense lets a user type, speak pre-set phrases, describe their surroundings an
 
 Developed as a TÜBİTAK 2209-A supported graduation project at İstinye University, Department of Computer Engineering (2025–2026).
 
-**▶ [Try the live web app](https://eyesense-backend.onrender.com/web/eyesense-web.html)** — works in Chrome or Edge on a computer with a webcam. The first load can take up to a minute while the free server wakes up.
+**▶ [Try the live web app](https://eyesense-backend.onrender.com/web/eyesense-web.html)** · **⬇ [Download the Android apps (APK)](https://github.com/selvisyn/Eyesense/releases/latest)**
+
+The web app works in Chrome or Edge on a computer with a webcam. The first load can take up to a minute while the free server wakes up.
 
 > 🇹🇷 Türkçe özet için [aşağıya](#türkçe-özet) bakın.
 
 | Gaze accuracy | Response time | Frame rate | Extra hardware |
 | --- | --- | --- | --- |
 | ~1 cm in good conditions, 1.7 cm on average | ~190 ms | 25–30 fps | None |
+
+## Screenshots
+
+<table>
+  <tr>
+    <td align="center"><img src="docs/screenshots/start.jpg" width="200" alt="Start screen"><br><sub>Start</sub></td>
+    <td align="center"><img src="docs/screenshots/calibration.jpg" width="200" alt="Calibration"><br><sub>Calibration</sub></td>
+    <td align="center"><img src="docs/screenshots/menu.jpg" width="200" alt="Main menu"><br><sub>Main menu</sub></td>
+    <td align="center"><img src="docs/screenshots/keyboard.jpg" width="200" alt="Gaze keyboard"><br><sub>Gaze keyboard</sub></td>
+  </tr>
+  <tr>
+    <td align="center"><img src="docs/screenshots/phrase-board.jpg" width="200" alt="Phrase board"><br><sub>Phrase board</sub></td>
+    <td align="center"><img src="docs/screenshots/quick-message.jpg" width="200" alt="Quick message and SOS"><br><sub>Quick message / SOS</sub></td>
+    <td align="center"><img src="docs/screenshots/whats-around-me.jpg" width="200" alt="What's around me"><br><sub>What's around me? (Turkish UI)</sub></td>
+    <td align="center"><img src="docs/screenshots/caregiver-panel.jpg" width="200" alt="Caregiver app"><br><sub>Caregiver app</sub></td>
+  </tr>
+</table>
 
 ---
 
@@ -24,7 +43,7 @@ Developed as a TÜBİTAK 2209-A supported graduation project at İstinye Univers
 - **Virtual keyboard and phrase board** — a hierarchical keyboard designed for gaze input, plus ready-made phrases, both read aloud with text-to-speech.
 - **AI scene description and OCR** — describes the camera view and reads printed text aloud (Gemini API, COCO-SSD, Tesseract.js).
 - **SOS and caregiver app** — one gaze sends a push notification with GPS location to the registered caregiver through Firebase Cloud Messaging.
-- **Accessibility-first interface** — high contrast, adjustable dwell time and button sizes, Turkish and English.
+- **Accessibility-first interface** — eye, touch or combined input; high contrast, large text and night themes; adjustable dwell time; Turkish and English.
 
 ## How it works
 
@@ -117,6 +136,8 @@ npx cap open android
 
 Then build and run from Android Studio. Push notifications need your own `google-services.json` from Firebase in `android/app/`.
 
+Ready-made APKs for the user app and the caregiver app are on the [Releases page](https://github.com/selvisyn/Eyesense/releases/latest).
+
 ## Future work
 
 - On-device vision model so AI features work offline
@@ -145,4 +166,5 @@ EyeSense, fiziksel kısıtı olan kişilerin yalnızca gözleriyle yazı yazmas�
 - **Yapay zekâ:** Gemini API ile sahne tanımlama ve metin okuma, COCO-SSD ile nesne tanıma
 - **Sonuçlar:** 20–67 yaş arası 20 katılımcıyla test edildi; uygun koşullarda kalibrasyon başarısı %100, sapma yaklaşık 1 cm
 - **Canlı demo:** [Web uygulamasını dene](https://eyesense-backend.onrender.com/web/eyesense-web.html) (ilk açılış bir dakika kadar sürebilir)
+- **Android:** [APK'ları indir](https://github.com/selvisyn/Eyesense/releases/latest) (kullanıcı ve refakatçi uygulamaları)
 - **Destek:** TÜBİTAK 2209-A, İstinye Üniversitesi Bilgisayar Mühendisliği (2025–2026)
